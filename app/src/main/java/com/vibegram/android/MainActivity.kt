@@ -29,7 +29,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import java.security.SecureRandom
+import org.vibegram.messenger.core.VibeGramRuntime
+import org.vibegram.messenger.core.NativeBridge
 
 private val Bg = Color(0xFF090909)
 private val Panel = Color(0xFF171717)
@@ -44,7 +45,7 @@ class MainActivity : ComponentActivity() {
             prefs.edit().putBoolean("welcome_granted", true).putInt("stars", 1000).putInt("gram", 10).apply()
         }
         if (prefs.getString("virtual_number", null) == null) {
-            val number = "VG-" + (10000000 + SecureRandom().nextInt(90000000)).toString()
+            val number = VibeGramRuntime.createVirtualId()
             prefs.edit().putString("virtual_number", number).apply()
         }
         if (prefs.getString("username", null) == null) {
@@ -103,7 +104,7 @@ private fun VibeGramApp(prefs: android.content.SharedPreferences) {
                             Text("VibeGram · версия 0.4.0", color = Muted, modifier = Modifier.padding(top = 12.dp))
                             val nativeLabel = remember { runCatching { NativeBridge.nativeCoreLabel() }.getOrDefault("Native core недоступен") }
                             Text(nativeLabel, color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
-                            Text("Технологии: Kotlin · Java · C++ · C · CMake · Shell · Other", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+                            Text("Исходники: TMessagesProj · Java · JNI · C/C++", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
                             Text("Независимый мессенджер. Не связан с Telegram.", modifier = Modifier.padding(top = 8.dp))
                             Text("Профиль и переписки этой версии хранятся локально на устройстве.", color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 12.dp))
                         }

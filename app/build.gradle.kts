@@ -23,8 +23,9 @@ android {
     kotlinOptions { jvmTarget = "17" }
     ndkVersion = "27.0.12077973"
     externalNativeBuild {
-        cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.22.1" }
+        cmake { path = file("../TMessagesProj/jni/CMakeLists.txt"); version = "3.22.1" }
     }
+    sourceSets.getByName("main") { java.srcDir("../TMessagesProj/src/main/java") }
     buildFeatures { compose = true }
 }
 
