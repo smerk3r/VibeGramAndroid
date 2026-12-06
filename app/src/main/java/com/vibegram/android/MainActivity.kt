@@ -1,6 +1,7 @@
 package com.vibegram.android
 
 import android.os.Bundle
+import org.json.JSONArray
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -42,7 +43,7 @@ class MainActivity : ComponentActivity() {
             prefs.edit().putBoolean("welcome_granted", true).putInt("stars", 1000).putInt("gram", 10).apply()
         }
         setContent {
-            VibeGramApp(prefs.getInt("stars", 1000), prefs.getInt("gram", 10))
+            VibeGramApp(prefs)
         }
     }
 }
@@ -50,8 +51,10 @@ class MainActivity : ComponentActivity() {
 private data class Chat(val name: String, val message: String, val time: String, val unread: Int = 0, val mark: String = "V")
 
 @Composable
-private fun VibeGramApp(stars: Int, gram: Int) {
-    var page by remember { mutableStateOf("Чаты") }
+private fun VibeGramApp(prefs: android.content.SharedPreferences) {
+    var page by remember { mutableStateOf(prefs.getString("last_page", "Чаты") ?: "Чаты") }
+    val stars = prefs.getInt("stars", 1000)
+    val gram = prefs.getInt("gram", 10)
     var selected by remember { mutableStateOf<Chat?>(null) }
     var search by remember { mutableStateOf("") }
     val chats = remember { listOf(
@@ -62,7 +65,7 @@ private fun VibeGramApp(stars: Int, gram: Int) {
     MaterialTheme(colorScheme = darkColorScheme(primary = Red, background = Bg, surface = Panel, onPrimary = Color.White, onBackground = Color.White, onSurface = Color.White)) {
         Surface(Modifier.fillMaxSize(), color = Bg) {
             if (selected != null) {
-                ChatView(selected!!, onBack = { selected = null })
+                ChatView(selected!!, prefs, onBack = { selected = null })
             } else {
                 Column(Modifier.fillMaxSize()) {
                     Row(Modifier.fillMaxWidth().height(58.dp).background(Panel).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -104,7 +107,7 @@ private fun VibeGramApp(stars: Int, gram: Int) {
                     }
                     NavigationBar(containerColor = Panel, contentColor = Color.White) {
                         listOf("Чаты", "Контакты", "Настройки").forEach { item ->
-                            NavigationBarItem(selected = page == item, onClick = { page = if (item == "Контакты") "Профиль" else item }, icon = {
+                            NavigationBarItem(selected = page == item, onClick = { page = if (item == "Контакты") "Профиль" else item; prefs.edit().putString("last_page", page).apply() }, icon = {
                                 Icon(when(item) { "Чаты" -> Icons.Default.Chat; "Контакты" -> Icons.Default.Person; else -> Icons.Default.Settings }, null)
                             }, label = { Text(item) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = Red, selectedTextColor = Red, indicatorColor = Red.copy(alpha = .14f), unselectedIconColor = Muted, unselectedTextColor = Muted))
                         }
@@ -143,9 +146,29 @@ private fun Avatar(letter: String, size: Int) {
 }
 
 @Composable
-private fun ChatView(chat: Chat, onBack: () -> Unit) {
+private fun ChatView(chat: Chat, prefs: android.content.SharedPreferences, onBack: () -> Unit) {
+    val messageKey = "messages_" + chat.name
     var draft by remember { mutableStateOf("") }
-    var messages by remember { mutableStateOf(listOf("Добро пожаловать в VibeGram! Это демонстрационный чат.")) }
+    var messages by remember {
+        val saved = prefs.getString(messageKey, null)
+        mutableStateOf(
+            if (saved != null) {
+                try {
+                    val array = JSONArray(saved)
+                    List(array.length()) { index -> array.getString(index) }
+                } catch (_: Exception) {
+                    listOf("Добро пожаловать в VibeGram! Это демонстрационный чат.")
+                }
+            } else {
+                listOf("Добро пожаловать в VibeGram! Это демонстрационный чат.")
+            }
+        )
+    }
+    LaunchedEffect(messages) {
+        val array = JSONArray()
+        messages.forEach { array.put(it) }
+        prefs.edit().putString(messageKey, array.toString()).apply()
+    }
     Column(Modifier.fillMaxSize().background(Bg)) {
         Row(Modifier.fillMaxWidth().height(58.dp).background(Panel).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.ArrowBack, "Назад", Modifier.clickable { onBack() }, tint = Color.White)
