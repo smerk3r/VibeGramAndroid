@@ -100,7 +100,10 @@ private fun VibeGramApp(prefs: android.content.SharedPreferences) {
                     } else {
                         Column(Modifier.weight(1f).fillMaxWidth().padding(20.dp)) {
                             Text("Настройки", fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                            Text("VibeGram · версия 0.3.0", color = Muted, modifier = Modifier.padding(top = 12.dp))
+                            Text("VibeGram · версия 0.4.0", color = Muted, modifier = Modifier.padding(top = 12.dp))
+                            val nativeLabel = remember { runCatching { NativeBridge.nativeCoreLabel() }.getOrDefault("Native core недоступен") }
+                            Text(nativeLabel, color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+                            Text("Технологии: Kotlin · Java · C++ · C · CMake · Shell · Other", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
                             Text("Независимый мессенджер. Не связан с Telegram.", modifier = Modifier.padding(top = 8.dp))
                             Text("Профиль и переписки этой версии хранятся локально на устройстве.", color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 12.dp))
                         }
