@@ -10,93 +10,103 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChatBubble
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Ink = Color(0xFF111126)
-private val Purple = Color(0xFF7657F6)
-private val Pink = Color(0xFFDB65C9)
-private val Muted = Color(0xFF9B9BB5)
+private val Bg = Color(0xFF090909)
+private val Panel = Color(0xFF171717)
+private val Red = Color(0xFFE53935)
+private val Muted = Color(0xFF929292)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val prefs = getSharedPreferences("vibegram", MODE_PRIVATE)
-        val firstRun = !prefs.getBoolean("welcome_granted", false)
-        if (firstRun) {
-            prefs.edit().putBoolean("welcome_granted", true)
-                .putInt("stars", 1000).putInt("gram", 10).apply()
+        if (!prefs.getBoolean("welcome_granted", false)) {
+            prefs.edit().putBoolean("welcome_granted", true).putInt("stars", 1000).putInt("gram", 10).apply()
         }
         setContent {
-            var stars by remember { mutableIntStateOf(prefs.getInt("stars", 1000)) }
-            var gram by remember { mutableIntStateOf(prefs.getInt("gram", 10)) }
-            VibeGramApp(stars, gram)
+            VibeGramApp(prefs.getInt("stars", 1000), prefs.getInt("gram", 10))
         }
     }
 }
 
+private data class Chat(val name: String, val message: String, val time: String, val unread: Int = 0, val mark: String = "V")
+
 @Composable
 private fun VibeGramApp(stars: Int, gram: Int) {
     var page by remember { mutableStateOf("Чаты") }
-    var selectedChat by remember { mutableStateOf<String?>(null) }
-    var draft by remember { mutableStateOf("") }
-    val chats = remember {
-        listOf(
-            Chat("@VibeGram", "Добро пожаловать! Это официальный бот VibeGram.", "Сейчас"),
-            Chat("Объявления", "Новости и сообщения владельца", "Вчера"),
-            Chat("Избранное", "Личные заметки", "Пн")
-        )
-    }
-    MaterialTheme(colorScheme = darkColorScheme(
-        background = Ink, surface = Color(0xFF1B1B35), primary = Purple,
-        onBackground = Color.White, onSurface = Color.White
-    )) {
-        Surface(Modifier.fillMaxSize(), color = Ink) {
-            Column(Modifier.fillMaxSize()) {
-                Header(stars, gram)
-                if (selectedChat != null) {
-                    ChatScreen(selectedChat!!, draft, { draft = it }, { draft = "" }, { selectedChat = null })
-                } else {
-                    when (page) {
-                        "Чаты" -> ChatsScreen(chats) { selectedChat = it }
-                        "Профиль" -> ProfileScreen(stars, gram)
-                        else -> SettingsScreen()
+    var selected by remember { mutableStateOf<Chat?>(null) }
+    var search by remember { mutableStateOf("") }
+    val chats = remember { listOf(
+        Chat("@VibeGram", "Добро пожаловать! Это официальный бот VibeGram.", "сейчас", 1, "V"),
+        Chat("Избранное", "Заметки и сохранённые сообщения", "вчера", 0, "★"),
+        Chat("Объявления", "Новости и сообщения владельца", "вчера", 2, "!")
+    ) }
+    MaterialTheme(colorScheme = darkColorScheme(primary = Red, background = Bg, surface = Panel, onPrimary = Color.White, onBackground = Color.White, onSurface = Color.White)) {
+        Surface(Modifier.fillMaxSize(), color = Bg) {
+            if (selected != null) {
+                ChatView(selected!!, onBack = { selected = null })
+            } else {
+                Column(Modifier.fillMaxSize()) {
+                    Row(Modifier.fillMaxWidth().height(58.dp).background(Panel).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Menu, null, tint = Color.White, modifier = Modifier.size(25.dp))
+                        Spacer(Modifier.width(18.dp))
+                        Text(if (page == "Чаты") "VibeGram" else page, fontSize = 21.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        Text("⭐ $stars", color = Color(0xFFFFD54F), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Spacer(Modifier.width(10.dp))
+                        Text("◆ $gram", color = Red, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
-                }
-                if (selectedChat == null) {
-                    NavigationBar(containerColor = Color(0xFF19192F), contentColor = Color.White) {
-                        listOf("Чаты", "Профиль", "Настройки").forEach { item ->
-                            NavigationBarItem(
-                                selected = page == item,
-                                onClick = { page = item },
-                                icon = {
-                                    Icon(
-                                        when (item) {
-                                            "Чаты" -> Icons.Default.ChatBubble
-                                            "Профиль" -> Icons.Default.Person
-                                            else -> Icons.Default.Settings
-                                        }, contentDescription = item
-                                    )
-                                },
-                                label = { Text(item) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = Color.White,
-                                    selectedTextColor = Color.White,
-                                    indicatorColor = Purple
-                                )
-                            )
+                    if (page == "Чаты") {
+                        Row(Modifier.fillMaxWidth().padding(12.dp).clip(RoundedCornerShape(24.dp)).background(Panel).padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Search, null, tint = Muted)
+                            Spacer(Modifier.width(10.dp))
+                            BasicTextField(value = search, onValueChange = { search = it }, singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 15.sp), decorationBox = { inner -> if (search.isEmpty()) Text("Поиск", color = Muted); inner() })
+                        }
+                        LazyColumn(Modifier.weight(1f)) {
+                            items(chats.filter { it.name.contains(search, true) || it.message.contains(search, true) }) { chat ->
+                                ChatRow(chat) { selected = chat }
+                            }
+                        }
+                    } else if (page == "Профиль") {
+                        Column(Modifier.weight(1f).fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Spacer(Modifier.height(35.dp))
+                            Avatar("V", 88)
+                            Spacer(Modifier.height(14.dp))
+                            Text("Мой профиль", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                            Text("@new_user", color = Muted)
+                            Spacer(Modifier.height(28.dp))
+                            Text("⭐ $stars звёзд     ◆ $gram Gram", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            Text("Стартовый бонус начисляется один раз на устройстве", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 12.dp))
+                        }
+                    } else {
+                        Column(Modifier.weight(1f).fillMaxWidth().padding(20.dp)) {
+                            Text("Настройки", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                            Text("VibeGram · версия 0.2.0", color = Muted, modifier = Modifier.padding(top = 12.dp))
+                            Text("Независимый мессенджер. Не связан с Telegram.", modifier = Modifier.padding(top = 8.dp))
+                        }
+                    }
+                    NavigationBar(containerColor = Panel, contentColor = Color.White) {
+                        listOf("Чаты", "Контакты", "Настройки").forEach { item ->
+                            NavigationBarItem(selected = page == item, onClick = { page = if (item == "Контакты") "Профиль" else item }, icon = {
+                                Icon(when(item) { "Чаты" -> Icons.Default.Chat; "Контакты" -> Icons.Default.Person; else -> Icons.Default.Settings }, null)
+                            }, label = { Text(item) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = Red, selectedTextColor = Red, indicatorColor = Red.copy(alpha = .14f), unselectedIconColor = Muted, unselectedTextColor = Muted))
                         }
                     }
                 }
@@ -106,127 +116,57 @@ private fun VibeGramApp(stars: Int, gram: Int) {
 }
 
 @Composable
-private fun Header(stars: Int, gram: Int) {
-    Row(
-        Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Purple, Pink)))
-            .padding(horizontal = 20.dp, vertical = 18.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+private fun ChatRow(chat: Chat, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+        Avatar(chat.mark, 54)
+        Spacer(Modifier.width(13.dp))
         Column(Modifier.weight(1f)) {
-            Text("VibeGram", fontSize = 25.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
-            Text("Твой приватный мессенджер", color = Color.White.copy(alpha = .85f), fontSize = 12.sp)
+            Text(chat.name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(4.dp))
+            Text(chat.message, color = Muted, fontSize = 13.sp, maxLines = 1)
         }
         Column(horizontalAlignment = Alignment.End) {
-            Text("⭐ $stars", color = Color.White, fontWeight = FontWeight.Bold)
-            Text("◆ $gram Gram", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-        }
-    }
-}
-
-private data class Chat(val name: String, val message: String, val time: String)
-
-@Composable
-private fun ChatsScreen(chats: List<Chat>, onOpen: (String) -> Unit) {
-    Column(Modifier.fillMaxSize().padding(18.dp)) {
-        Text("Сообщения", fontSize = 26.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(14.dp))
-        chats.forEach { chat ->
-            Row(
-                Modifier.fillMaxWidth().padding(vertical = 6.dp)
-                    .background(Color(0xFF20203B), RoundedCornerShape(18.dp))
-                    .clickable { onOpen(chat.name) }.padding(14.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(Modifier.size(48.dp).background(Brush.linearGradient(listOf(Purple, Pink)), CircleShape), contentAlignment = Alignment.Center) {
-                    Text(chat.name.take(1).uppercase(), fontWeight = FontWeight.Bold, color = Color.White)
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(chat.name, fontWeight = FontWeight.Bold)
-                    Text(chat.message, color = Muted, fontSize = 12.sp, maxLines = 1)
-                }
-                Text(chat.time, color = Muted, fontSize = 11.sp)
+            Text(chat.time, color = Muted, fontSize = 11.sp)
+            if (chat.unread > 0) {
+                Spacer(Modifier.height(5.dp))
+                Box(Modifier.size(20.dp).background(Red, CircleShape), contentAlignment = Alignment.Center) { Text(chat.unread.toString(), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
             }
         }
-        Spacer(Modifier.height(12.dp))
-        Text("Это демонстрационная сборка: переписка пока хранится только на устройстве.", color = Muted, fontSize = 12.sp)
     }
 }
 
 @Composable
-private fun ChatScreen(name: String, draft: String, onDraft: (String) -> Unit, onSend: () -> Unit, onBack: () -> Unit) {
-    var sent by remember(name) { mutableStateOf(listOf("Добро пожаловать в VibeGram! Это тестовый чат.")) }
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("‹", fontSize = 32.sp, modifier = Modifier.clickable { onBack() }.padding(end = 12.dp))
+private fun Avatar(letter: String, size: Int) {
+    Box(Modifier.size(size.dp).background(Red, CircleShape), contentAlignment = Alignment.Center) {
+        Text(letter, color = Color.White, fontWeight = FontWeight.Bold, fontSize = (size / 2.4).sp)
+    }
+}
+
+@Composable
+private fun ChatView(chat: Chat, onBack: () -> Unit) {
+    var draft by remember { mutableStateOf("") }
+    var messages by remember { mutableStateOf(listOf("Добро пожаловать в VibeGram! Это демонстрационный чат.")) }
+    Column(Modifier.fillMaxSize().background(Bg)) {
+        Row(Modifier.fillMaxWidth().height(58.dp).background(Panel).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.ArrowBack, "Назад", Modifier.clickable { onBack() }, tint = Color.White)
+            Spacer(Modifier.width(14.dp))
+            Avatar(chat.mark, 38)
+            Spacer(Modifier.width(10.dp))
             Column {
-                Text(name, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                Text(if (name == "@VibeGram") "официальный бот · демо" else "локальный чат · демо", color = Muted, fontSize = 12.sp)
+                Text(chat.name, fontWeight = FontWeight.Bold)
+                Text(if (chat.name == "@VibeGram") "бот · демо" else "локальный чат · демо", color = Muted, fontSize = 11.sp)
             }
         }
-        Spacer(Modifier.height(18.dp))
-        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(sent) { message ->
-                Text(message, Modifier.fillMaxWidth(.88f).background(Color(0xFF29264A), RoundedCornerShape(16.dp)).padding(14.dp))
-            }
-            if (name == "@VibeGram") {
-                item {
-                    Text("Бот показывает приветственное сообщение. Подключение кодов подтверждения и рассылки владельца добавим после настройки защищённого сервера.", color = Muted, fontSize = 12.sp)
+        LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(messages) { msg ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    Text(msg, Modifier.fillMaxWidth(.88f).background(Color(0xFF5B2020), RoundedCornerShape(16.dp)).padding(12.dp), color = Color.White)
                 }
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(
-                value = draft, onValueChange = onDraft, modifier = Modifier.weight(1f),
-                placeholder = { Text("Сообщение…") }, shape = RoundedCornerShape(22.dp),
-                singleLine = true
-            )
-            Spacer(Modifier.width(8.dp))
-            Button(onClick = {
-                if (draft.isNotBlank()) {
-                    sent = sent + draft.trim()
-                    onSend()
-                }
-            }, shape = CircleShape, contentPadding = PaddingValues(14.dp)) { Text("➤") }
+        Row(Modifier.fillMaxWidth().background(Panel).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            BasicTextField(value = draft, onValueChange = { draft = it }, modifier = Modifier.weight(1f).padding(12.dp), singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 15.sp), decorationBox = { inner -> if (draft.isEmpty()) Text("Сообщение…", color = Muted); inner() })
+            IconButton(onClick = { if (draft.isNotBlank()) { messages = messages + draft.trim(); draft = "" } }) { Icon(Icons.Default.Send, "Отправить", tint = Red) }
         }
-    }
-}
-
-@Composable
-private fun ProfileScreen(stars: Int, gram: Int) {
-    Column(Modifier.fillMaxSize().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Spacer(Modifier.height(24.dp))
-        Box(Modifier.size(92.dp).background(Brush.linearGradient(listOf(Purple, Pink)), CircleShape), contentAlignment = Alignment.Center) {
-            Text("V", fontSize = 42.sp, fontWeight = FontWeight.ExtraBold)
-        }
-        Spacer(Modifier.height(12.dp))
-        Text("Мой профиль", fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        Text("@new_user", color = Muted)
-        Spacer(Modifier.height(24.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            BalanceCard("Звёзды", "⭐ $stars")
-            BalanceCard("Gram", "◆ $gram")
-        }
-        Spacer(Modifier.height(18.dp))
-        Text("Бонусы выдаются один раз при первом запуске на этом устройстве.", color = Muted, fontSize = 12.sp)
-    }
-}
-
-@Composable
-private fun BalanceCard(title: String, value: String) {
-    Column(Modifier.background(Color(0xFF20203B), RoundedCornerShape(18.dp)).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(title, color = Muted)
-        Text(value, fontWeight = FontWeight.Bold, fontSize = 20.sp)
-    }
-}
-
-@Composable
-private fun SettingsScreen() {
-    Column(Modifier.fillMaxSize().padding(20.dp)) {
-        Text("Настройки", fontSize = 26.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(16.dp))
-        Text("Версия приложения: 0.1.0", color = Muted)
-        Text("VibeGram — независимый проект, не связанный с Telegram.", modifier = Modifier.padding(top = 12.dp))
-        Text("Сервер, синхронизация аккаунтов и push-уведомления будут подключены следующим этапом.", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
     }
 }
