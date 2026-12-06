@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.security.SecureRandom
 
 private val Bg = Color(0xFF090909)
 private val Panel = Color(0xFF171717)
@@ -41,6 +42,13 @@ class MainActivity : ComponentActivity() {
         val prefs = getSharedPreferences("vibegram", MODE_PRIVATE)
         if (!prefs.getBoolean("welcome_granted", false)) {
             prefs.edit().putBoolean("welcome_granted", true).putInt("stars", 1000).putInt("gram", 10).apply()
+        }
+        if (prefs.getString("virtual_number", null) == null) {
+            val number = "VG-" + (10000000 + SecureRandom().nextInt(90000000)).toString()
+            prefs.edit().putString("virtual_number", number).apply()
+        }
+        if (prefs.getString("username", null) == null) {
+            prefs.edit().putString("username", "user" + prefs.getString("virtual_number", "VG-00000000")!!.takeLast(6)).apply()
         }
         setContent {
             VibeGramApp(prefs)
@@ -88,26 +96,18 @@ private fun VibeGramApp(prefs: android.content.SharedPreferences) {
                             }
                         }
                     } else if (page == "Профиль") {
-                        Column(Modifier.weight(1f).fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Spacer(Modifier.height(35.dp))
-                            Avatar("V", 88)
-                            Spacer(Modifier.height(14.dp))
-                            Text("Мой профиль", fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                            Text("@new_user", color = Muted)
-                            Spacer(Modifier.height(28.dp))
-                            Text("⭐ $stars звёзд     ◆ $gram Gram", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                            Text("Стартовый бонус начисляется один раз на устройстве", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 12.dp))
-                        }
+                        ProfilePage(prefs, stars, gram, Modifier.weight(1f))
                     } else {
                         Column(Modifier.weight(1f).fillMaxWidth().padding(20.dp)) {
                             Text("Настройки", fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                            Text("VibeGram · версия 0.2.0", color = Muted, modifier = Modifier.padding(top = 12.dp))
+                            Text("VibeGram · версия 0.3.0", color = Muted, modifier = Modifier.padding(top = 12.dp))
                             Text("Независимый мессенджер. Не связан с Telegram.", modifier = Modifier.padding(top = 8.dp))
+                            Text("Профиль и переписки этой версии хранятся локально на устройстве.", color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 12.dp))
                         }
                     }
                     NavigationBar(containerColor = Panel, contentColor = Color.White) {
-                        listOf("Чаты", "Контакты", "Настройки").forEach { item ->
-                            NavigationBarItem(selected = page == item, onClick = { page = if (item == "Контакты") "Профиль" else item; prefs.edit().putString("last_page", page).apply() }, icon = {
+                        listOf("Чаты", "Профиль", "Настройки").forEach { item ->
+                            NavigationBarItem(selected = page == item, onClick = { page = item; prefs.edit().putString("last_page", page).apply() }, icon = {
                                 Icon(when(item) { "Чаты" -> Icons.Default.Chat; "Контакты" -> Icons.Default.Person; else -> Icons.Default.Settings }, null)
                             }, label = { Text(item) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = Red, selectedTextColor = Red, indicatorColor = Red.copy(alpha = .14f), unselectedIconColor = Muted, unselectedTextColor = Muted))
                         }
@@ -115,6 +115,38 @@ private fun VibeGramApp(prefs: android.content.SharedPreferences) {
                 }
             }
         }
+    }
+}
+
+
+@Composable
+private fun ProfilePage(prefs: android.content.SharedPreferences, stars: Int, gram: Int, modifier: Modifier = Modifier) {
+    var displayName by remember { mutableStateOf(prefs.getString("display_name", "Пользователь") ?: "Пользователь") }
+    var username by remember { mutableStateOf(prefs.getString("username", "user") ?: "user") }
+    val virtualNumber = prefs.getString("virtual_number", "VG-00000000") ?: "VG-00000000"
+    Column(modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Spacer(Modifier.height(20.dp))
+        Avatar("V", 82)
+        Spacer(Modifier.height(14.dp))
+        Text("Профиль VibeGram", fontSize = 23.sp, fontWeight = FontWeight.Bold)
+        Text("Виртуальный аккаунт", color = Muted, fontSize = 13.sp)
+        Spacer(Modifier.height(24.dp))
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Panel).padding(16.dp)) {
+            Text("ВИРТУАЛЬНЫЙ НОМЕР", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text(virtualNumber, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text("Внутренний ID VibeGram · не телефонный номер", color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+        }
+        Spacer(Modifier.height(18.dp))
+        OutlinedTextField(value = displayName, onValueChange = { displayName = it; prefs.edit().putString("display_name", it).apply() }, label = { Text("Имя") }, singleLine = true, modifier = Modifier.fillMaxWidth(), colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Red, focusedLabelColor = Red, cursorColor = Red))
+        Spacer(Modifier.height(10.dp))
+        OutlinedTextField(value = username, onValueChange = { value -> username = value.filter { it.isLetterOrDigit() || it == '_' }.take(24).lowercase(); prefs.edit().putString("username", username).apply() }, label = { Text("Username (без @)") }, singleLine = true, modifier = Modifier.fillMaxWidth(), colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Red, focusedLabelColor = Red, cursorColor = Red))
+        Spacer(Modifier.height(18.dp))
+        Text("@$username", color = Red, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+        Spacer(Modifier.height(16.dp))
+        Text("⭐ $stars звёзд     ◆ $gram Gram", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Text("Стартовый бонус начисляется один раз на устройстве", color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 8.dp))
+        Spacer(Modifier.height(14.dp))
+        Text("Статус: локальный профиль", color = Color(0xFFFFC857), fontSize = 12.sp)
     }
 }
 
