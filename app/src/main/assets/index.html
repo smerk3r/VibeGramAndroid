@@ -697,7 +697,7 @@ async function submitAuth(){
    authErrorText="Сначала подтвердите email. Мы повторно отправили письмо.";
    return draw();
   }
-  await continueFirebaseLogin(cred.user);
+  // onAuthStateChanged continues the verified session.
  }catch(e){
   var code=e&&e.code||"";
   authErrorText=({
