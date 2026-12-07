@@ -652,27 +652,96 @@ LocalCollection.prototype.orderBy=function(f){return new LocalQuery(this.name).o
 LocalCollection.prototype.onSnapshot=function(fn){return new LocalQuery(this.name).onSnapshot(fn)};
 function LocalDB(){this.doc=p=>{var a=p.split("/");return new LocalCollection(a[0]).doc(a[1])};this.collection=n=>new LocalCollection(n)}
 
-var authStep="phone",authPhone="",authCountry="+7",setupPhoto="",setupOwner=false,authExisting=false;
+var authStep="email",authEmail="",setupPhoto="",setupOwner=false,authExisting=false;
 var OWNER_ALIASES=["durov","owner","uhgames","uhstudio","nalogovaja","uragan","pavel","paveldurov"];
 var PHONE_COUNTRIES=[
 ["Россия","+7"],["Казахстан","+7"],["Австрия","+43"],["США","+1"],["Канада","+1"],["Великобритания","+44"],["Германия","+49"],["Франция","+33"],["Италия","+39"],["Испания","+34"],["Украина","+380"],["Беларусь","+375"],["Польша","+48"],["Швеция","+46"],["Норвегия","+47"],["Финляндия","+358"],["Дания","+45"],["Нидерланды","+31"],["Бельгия","+32"],["Швейцария","+41"],["Турция","+90"],["Грузия","+995"],["Армения","+374"],["Азербайджан","+994"],["Узбекистан","+998"],["Кыргызстан","+996"],["Таджикистан","+992"],["Китай","+86"],["Япония","+81"],["Южная Корея","+82"],["Индия","+91"],["Пакистан","+92"],["Бангладеш","+880"],["Израиль","+972"],["ОАЭ","+971"],["Саудовская Аравия","+966"],["Египет","+20"],["ЮАР","+27"],["Австралия","+61"],["Новая Зеландия","+64"],["Бразилия","+55"],["Аргентина","+54"],["Мексика","+52"],["Чили","+56"],["Колумбия","+57"],["Перу","+51"],["Индонезия","+62"],["Малайзия","+60"],["Сингапур","+65"],["Таиланд","+66"],["Вьетнам","+84"],["Филиппины","+63"],["Иран","+98"],["Ирак","+964"],["Ирландия","+353"],["Португалия","+351"],["Греция","+30"],["Чехия","+420"],["Словакия","+421"],["Венгрия","+36"],["Румыния","+40"],["Болгария","+359"],["Сербия","+381"],["Хорватия","+385"],["Словения","+386"],["Литва","+370"],["Латвия","+371"],["Эстония","+372"],["Исландия","+354"],["Люксембург","+352"],["Мальта","+356"],["Кипр","+357"],["Молдова","+373"],["Черногория","+382"],["Босния и Герцеговина","+387"],["Албания","+355"],["Марокко","+212"],["Алжир","+213"],["Тунис","+216"],["Кения","+254"],["Нигерия","+234"],["Гана","+233"],["Эфиопия","+251"],["Уганда","+256"],["Танзания","+255"],["Катар","+974"],["Кувейт","+965"],["Бахрейн","+973"],["Оман","+968"],["Йемен","+967"],["Непал","+977"],["Шри-Ланка","+94"],["Афганистан","+93"],["Монголия","+976"],["Куба","+53"],["Ямайка","+1"],["Доминиканская Республика","+1"],["Коста-Рика","+506"],["Панама","+507"],["Эквадор","+593"],["Боливия","+591"],["Уругвай","+598"],["Парагвай","+595"],["Венесуэла","+58"],["Гватемала","+502"],["Гондурас","+504"],["Сальвадор","+503"],["Никарагуа","+505"],["Гаити","+509"],["Папуа — Новая Гвинея","+675"],["Фиджи","+679"],["Самоа","+685"],["Андорра","+376"],["Монако","+377"],["Сан-Марино","+378"],["Лихтенштейн","+423"],["Палестина","+970"],["Гонконг","+852"],["Макао","+853"],["Тайвань","+886"],["Косово","+383"],["Мальдивы","+960"],["Бутан","+975"],["Мьянма","+95"],["Камбоджа","+855"],["Лаос","+856"],["Бруней","+673"],["Северная Македония","+389"],["Замбия","+260"],["Зимбабве","+263"],["Сенегал","+221"],["Камерун","+237"],["Кот-д’Ивуар","+225"],["Ангола","+244"],["Мозамбик","+258"],["Ботсвана","+267"],["Намибия","+264"],["Мадагаскар","+261"],["Маврикий","+230"],["Сейшелы","+248"],["Судан","+249"],["Южный Судан","+211"],["Ливия","+218"],["Ливан","+961"],["Сирия","+963"],["КНДР","+850"],["Пуэрто-Рико","+1"],["Гренландия","+299"],["Фарерские острова","+298"],["Багамы","+1"],["Барбадос","+1"],["Тринидад и Тобаго","+1"],["Белиз","+501"],["Гайана","+592"],["Суринам","+597"],["Антигуа и Барбуда","+1"],["Доминика","+1"],["Гренада","+1"],["Сент-Люсия","+1"],["Сент-Винсент и Гренадины","+1"],["Сент-Китс и Невис","+1"],["Эсватини","+268"],["Лесото","+266"],["Малави","+265"],["Руанда","+250"],["Бурунди","+257"],["ДР Конго","+243"],["Республика Конго","+242"],["Габон","+241"],["Экваториальная Гвинея","+240"],["ЦАР","+236"],["Чад","+235"],["Нигер","+227"],["Мали","+223"],["Буркина-Фасо","+226"],["Гвинея","+224"],["Гвинея-Бисау","+245"],["Сьерра-Леоне","+232"],["Либерия","+231"],["Того","+228"],["Бенин","+229"],["Гамбия","+220"],["Кабо-Верде","+238"],["Коморы","+269"],["Эритрея","+291"],["Сомали","+252"],["Джибути","+253"],["Аруба","+297"],["Кюрасао","+599"],["Синт-Мартен","+1"]
 ];
 function authScreen(){
- if(authStep==="profile"){
-  var photo=setupPhoto?'<img class="setup-avatar" src="'+setupPhoto+'">':'<div class="setup-avatar-placeholder">📷</div>';
-  return '<div class="auth-wrap"><div class="profile-setup gl"><div class="auth-logo">V</div>'+photo+'<h1>Добро пожаловать в VibeGram</h1><p class="mt">Настрой свой профиль перед входом в чаты</p><div style="height:76px"></div><div class="fld"><input id="setupName" maxlength="24" placeholder="Ник (обязательно)" value="'+esc(authName||'')+'"></div><div class="fld"><input id="setupSurname" maxlength="24" placeholder="Фамилия (необязательно)" value="'+esc(authSurname||'')+'"></div><div class="row" style="margin-top:14px"><button class="btn g" onclick="document.getElementById(\'setupGallery\').click()">🖼 Галерея</button><button class="btn g" onclick="document.getElementById(\'setupCamera\').click()">📷 Сделать фото</button></div><input id="setupGallery" type="file" accept="image/*" hidden onchange="setupPickPhoto(this)"><input id="setupCamera" type="file" accept="image/*" capture="user" hidden onchange="setupPickPhoto(this)"><div class="auth-error">'+esc(authErrorText)+'</div><button class="btn" onclick="finishProfileSetup()">Продолжить</button></div></div>';
- }
- var opts=PHONE_COUNTRIES.map(function(c){return '<option value="'+c[1]+'" '+(authCountry===c[1]?'selected':'')+'>'+esc(c[0])+' ('+c[1]+')</option>'}).join('')+'<option value="+888" '+(authCountry==="+888"?'selected':'')+'>VibeGram Number (+888)</option>';
- var title=authStep==="phone"?"Введите номер телефона":"Введите PIN-код";
- var body=authStep==="phone"?'<select id="phoneCountry" onchange="authCountry=this.value">'+opts+'</select><input id="phoneDigits" inputmode="tel" autocomplete="tel-national" placeholder="Номер телефона" value="'+esc(authPhone)+'" oninput="authPhone=this.value" onkeydown="if(event.key===\'Enter\')nextPhone()">':'<div class="auth-number">'+esc(authPhone)+'</div><input id="authPin" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="PIN-код (6–12 цифр)" onkeydown="if(event.key===\'Enter\')submitAuth()"><div class="auth-note">'+(authExisting?'Этот номер уже зарегистрирован. Введите свой PIN.':'Новый номер: придумайте PIN для аккаунта.')+'</div>';
- return '<div class="auth-wrap"><div class="auth-card gl auth-slide"><div class="auth-logo">V</div><h1 style="text-align:center">VibeGram</h1><div class="mt" style="text-align:center">Быстрый вход по номеру</div><div class="auth-step">'+(authStep==="phone"?"Шаг 1 из 2":"Шаг 2 из 2")+'</div><h2 style="text-align:center;font-size:21px">'+title+'</h2>'+body+'<div class="auth-error">'+esc(authErrorText)+'</div><button class="btn" onclick="'+(authStep==="phone"?"nextPhone()":"submitAuth()")+'">'+(authStep==="phone"?"Продолжить":"Далее")+'</button>'+(authStep==="pin"?'<button class="btn g" style="margin-top:9px" onclick="authStep=\'phone\';authErrorText=\'\';draw()">Изменить номер</button>':"")+'<div class="auth-note">Выбирай страну и код. Для владельца используется номер +888 0404 0888.</div></div></div>';
+ var isReg=authMode==="register";
+ return '<div class="auth-wrap"><div class="auth-card gl auth-slide"><div class="auth-logo">V</div><h1 style="text-align:center">VibeGram</h1><div class="mt" style="text-align:center">Общение начинается здесь</div><div class="auth-tabs"><button class="'+(!isReg?'active':'')+'" onclick="authMode=\'login\';authErrorText=\'\';draw()">Вход</button><button class="'+(isReg?'active':'')+'" onclick="authMode=\'register\';authErrorText=\'\';draw()">Регистрация</button></div><input id="authEmail" type="email" autocomplete="email" placeholder="Электронная почта" value="'+esc(authEmail||'')+'"><input id="authPassword" type="password" autocomplete="'+(isReg?'new-password':'current-password')+'" placeholder="Пароль (минимум 8 символов)" onkeydown="if(event.key===\'Enter\')submitAuth()"><div class="auth-error">'+esc(authErrorText)+'</div><button class="btn" onclick="submitAuth()">'+(isReg?'Создать аккаунт':'Войти')+'</button>'+(isReg?'<div class="auth-note">После регистрации VibeGram отправит письмо для подтверждения адреса.</div>':'<button class="btn g" style="margin-top:9px" onclick="resetEmailPassword()">Забыли пароль?</button>')+(authPrompt?'<div class="auth-note">'+esc(authPrompt)+'</div>':'')+'</div></div>';
 }
-var authName="",authSurname="";
+var authName="",authSurname="",authEmail="",authPrompt="";
 function setupPickPhoto(inp){var f=inp.files&&inp.files[0];if(!f)return;if(f.size>8*1024*1024)return say("Фото должно быть до 8 МБ");var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var c=document.createElement('canvas'),z=Math.min(im.width,im.height);c.width=c.height=220;c.getContext('2d').drawImage(im,(im.width-z)/2,(im.height-z)/2,z,z,0,0,220,220);setupPhoto=c.toDataURL('image/jpeg',.78);draw()};im.src=r.result};r.readAsDataURL(f)}
-function nextPhone(){var digits=(document.getElementById("phoneDigits")?.value||authPhone||"").replace(/\D/g,"");if(digits.length<4){authErrorText="Введите номер телефона.";return draw()}authPhone=authCountry+" "+digits;var key=authPhone.replace(/\D/g,"");authExisting=!!cgAccounts().accounts[key];authStep="pin";authErrorText="";draw()}
-async function cgPinHash(pin,salt){var data=new TextEncoder().encode(salt+":"+pin);var digest=await crypto.subtle.digest("SHA-256",data);return Array.from(new Uint8Array(digest)).map(function(b){return b.toString(16).padStart(2,"0")}).join("")}
-async function submitAuth(){var pin=(document.getElementById("authPin")?.value||"").trim();if(!/^\d{6,12}$/.test(pin)){authErrorText="PIN должен содержать от 6 до 12 цифр.";return draw()}var s=cgAccounts();s.accounts=s.accounts||{};var key=authPhone.replace(/\D/g,""),owner=key==="88804040888",a=s.accounts[key];if(a){if(!a.pinHash||!a.pinSalt){authErrorText="Этот номер уже зарегистрирован в старой версии без PIN-защиты. Повторная регистрация заблокирована. Обновите/перенесите аккаунт через владельца.";return draw()}var check=await cgPinHash(pin,a.pinSalt);if(check!==a.pinHash){authErrorText="Неверный PIN-код. Аккаунт с этим номером уже зарегистрирован.";return draw()}}else{var salt=cgId();a={id:cgId(),phone:authPhone,owner:owner,pinSalt:salt,pinHash:await cgPinHash(pin,salt),createdAt:Date.now()};s.accounts[key]=a;if(owner){a.owner=true;a.phone="+888 0404 0888";s.ownerId=a.id}cgWrite(CG_ACCOUNT_KEY,s)}if(owner){a.owner=true;a.phone="+888 0404 0888";s.accounts[key]=a;s.ownerId=a.id;cgWrite(CG_ACCOUNT_KEY,s);var d=cgData();d.users=d.users||{};d.adm=d.adm||{};var ou=d.users[a.id]||{};ou=Object.assign({},ou,{name:ou.name||"smerk3r",phone:"+888 0404 0888",owner:true,profileReady:true,username:"uhgames",names:Array.from(new Set((ou.names||[]).concat(OWNER_ALIASES))),stars:Math.max(ou.stars||0,999999),bio:ou.bio||"Создатель VibeGram",panelAccess:true});d.users[a.id]=ou;d.adm[a.id]=Object.assign({},d.adm[a.id]||{},{level:99,owner:true});d.names=d.names||{};OWNER_ALIASES.forEach(function(n){Object.keys(d.users).forEach(function(uid){if(uid!==a.id){var other=d.users[uid];if(other.username===n)other.username="";if(Array.isArray(other.names))other.names=other.names.filter(function(x){return x!==n})}});d.names[n]={uid:a.id,collectible:n==="uhgames"?0:1}});d.meta=d.meta||{};d.meta.owner={id:a.id};cgSave(d)}else{var d0=cgData();d0.users=d0.users||{};if(!d0.users[a.id]){d0.users[a.id]={name:"",phone:authPhone,owner:false,username:"",names:[],stars:100,nft:[]};cgSave(d0)}}currentAccount=a;setupOwner=owner;var existing=cgData().users[a.id]||{};authName=existing.name||(owner?"smerk3r":"");authSurname=existing.sn||"";setupPhoto=existing.photo||"";if(!existing.profileReady&&!owner){authStep="profile";authErrorText="";document.getElementById("app").classList.add("auth-exit");setTimeout(function(){document.getElementById("app").classList.remove("auth-exit");draw()},420);return}document.getElementById("app").classList.add("auth-exit");setTimeout(function(){startLocalApp(a);if(owner){go("main","settings")}},420)}
-function finishProfileSetup(){var name=(document.getElementById('setupName')?.value||'').trim(),surname=(document.getElementById('setupSurname')?.value||'').trim();if(!name){authErrorText='Ник обязателен — введи хотя бы один символ.';return draw()}authName=name;authSurname=surname;var patch={name:name,sn:surname,profileReady:true};if(setupOwner){patch.owner=true;patch.username='uhgames';patch.names=['uhgames'];patch.phone='+888 0404 0888';}if(setupPhoto)patch.photo=setupPhoto;var d=cgData();d.users=d.users||{};d.users[currentAccount.id]=Object.assign({},d.users[currentAccount.id]||{},patch);cgSave(d);document.getElementById('app').classList.add('auth-exit');setTimeout(function(){startLocalApp(currentAccount);go('main','settings');setTimeout(function(){go('main','edit')},80)},420)}
+async function submitAuth(){
+ authEmail=(document.getElementById("authEmail")?.value||"").trim().toLowerCase();
+ var password=document.getElementById("authPassword")?.value||"";
+ if(!/^\S+@\S+\.\S+$/.test(authEmail)){authErrorText="Введите корректный email.";return draw()}
+ if(password.length<8){authErrorText="Пароль должен содержать минимум 8 символов.";return draw()}
+ if(!window.vibeFirebaseReady){authErrorText="Firebase ещё не настроен. Добавьте данные проекта в firebase-config.js.";return draw()}
+ try{
+  authErrorText="";
+  var cred;
+  if(authMode==="register"){
+   cred=await firebase.auth().createUserWithEmailAndPassword(authEmail,password);
+   await cred.user.sendEmailVerification();
+   await firebase.auth().signOut();
+   authMode="login";
+   authPrompt="Письмо для подтверждения отправлено на "+authEmail+". Откройте его и подтвердите адрес, затем войдите.";
+   authErrorText="";
+   return draw();
+  }
+  cred=await firebase.auth().signInWithEmailAndPassword(authEmail,password);
+  if(!cred.user.emailVerified){
+   await cred.user.sendEmailVerification();
+   await firebase.auth().signOut();
+   authErrorText="Сначала подтвердите email. Мы повторно отправили письмо.";
+   return draw();
+  }
+  await continueFirebaseLogin(cred.user);
+ }catch(e){
+  var code=e&&e.code||"";
+  authErrorText=({
+   "auth/email-already-in-use":"Этот email уже зарегистрирован. Войдите в аккаунт.",
+   "auth/invalid-email":"Некорректный email.",
+   "auth/weak-password":"Слишком простой пароль.",
+   "auth/user-not-found":"Аккаунт не найден.",
+   "auth/wrong-password":"Неверный email или пароль.",
+   "auth/invalid-credential":"Неверный email или пароль.",
+   "auth/too-many-requests":"Слишком много попыток. Попробуйте позже.",
+   "auth/network-request-failed":"Нет подключения к интернету."
+  })[code]||("Не удалось выполнить вход: "+(e.message||"ошибка Firebase"));
+  draw();
+ }
+}
+async function continueFirebaseLogin(user){
+ var owner=false;
+ try{
+  var call=firebase.functions().httpsCallable("claimOwner");
+  await call({});
+  await user.getIdToken(true);
+ }catch(e){/* Normal accounts are not owners. */}
+ try{var token=await user.getIdTokenResult(true);owner=token.claims.owner===true}catch(e){}
+ currentAccount={id:user.uid,email:user.email,owner:owner};
+ setupOwner=owner;
+ var existing=cgData().users[user.uid]||{};
+ authName=existing.name||(owner?"smerk3r":"");
+ authSurname=existing.sn||"";
+ setupPhoto=existing.photo||"";
+ if(!existing.profileReady){
+  authStep="profile";authErrorText="";draw();return;
+ }
+ document.getElementById("app").classList.add("auth-exit");
+ setTimeout(function(){startLocalApp(currentAccount);if(owner)go("main","settings")},420);
+}
+async function resetEmailPassword(){
+ authEmail=(document.getElementById("authEmail")?.value||"").trim().toLowerCase();
+ if(!/^\S+@\S+\.\S+$/.test(authEmail)){authErrorText="Сначала укажите email.";return draw()}
+ if(!window.vibeFirebaseReady){authErrorText="Firebase ещё не настроен.";return draw()}
+ try{await firebase.auth().sendPasswordResetEmail(authEmail);authPrompt="Письмо для сброса пароля отправлено на "+authEmail;authErrorText="";draw()}
+ catch(e){authErrorText=e.message||"Не удалось отправить письмо.";draw()}
+}
+function finishProfileSetup(){
+ var name=(document.getElementById('setupName')?.value||'').trim(),surname=(document.getElementById('setupSurname')?.value||'').trim();
+ if(!name){authErrorText='Ник обязателен — введи хотя бы один символ.';return draw()}
+ authName=name;authSurname=surname;
+ var patch={name:name,sn:surname,profileReady:true,email:currentAccount&&currentAccount.email||""};
+ if(setupOwner){patch.owner=true;patch.username='uhgames';patch.names=['uhgames'];}
+ if(setupPhoto)patch.photo=setupPhoto;
+ var d=cgData();d.users=d.users||{};d.users[currentAccount.id]=Object.assign({},d.users[currentAccount.id]||{},patch);cgSave(d);
+ document.getElementById('app').classList.add('auth-exit');
+ setTimeout(function(){startLocalApp(currentAccount);if(setupOwner)go('main','settings');else go('main','edit')},420);
+}
 function refreshPresence(){
  var d=cgData(),now=Date.now(),items=d.presence||{};
  L.peers=Object.keys(items).map(function(k){return items[k]}).filter(function(x){return x&&x.uid&&now-(x.t||0)<45000}).map(function(x){return{presence:{uid:x.uid},t:x.t}});
@@ -719,7 +788,7 @@ function addAccountFlow(){stopPresence();currentAccount=null;L.uid=null;L.own=fa
 async function changeLocalPassword(){var oldp=document.getElementById("oldPass").value,newp=document.getElementById("newPass").value,n=currentAccount&&currentAccount.nick,s=cgAccounts(),a=n&&s.accounts[n];if(!a)return say("Аккаунт не найден");if(newp.length<6)return say("Новый пароль: минимум 6 символов");try{if(!cgEq(await cgHash(oldp,a.salt),a.hash))return say("Старый пароль неправильный");a.salt=cgId();a.hash=await cgHash(newp,a.salt);s.accounts[n]=a;cgWrite(CG_ACCOUNT_KEY,s);currentAccount=a;say("Пароль изменён")}catch(e){say("Не удалось изменить пароль")}}
 window.addEventListener("storage",function(e){if(e.key===CG_DATA_KEY){cgNotify();refreshPresence();draw()}});
 window.addEventListener("beforeunload",function(){stopPresence()});
-function init(){theme();render();var s=cgAccounts();authMode=Object.keys(s.accounts||{}).length?"login":"register";L.st="auth";L.uid=null;L.own=false;draw()}
+function init(){theme();render();L.st="auth";L.uid=null;L.own=false;authMode="login";if(window.vibeFirebaseReady){firebase.auth().onAuthStateChanged(function(user){if(user&&user.emailVerified){continueFirebaseLogin(user).catch(function(e){authErrorText=e.message||"Ошибка входа";draw()})}else{L.st="auth";draw()}})}else{draw()}}
 init();
 if('serviceWorker' in navigator && location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js').catch(function(){});}
 </script></body></html>
