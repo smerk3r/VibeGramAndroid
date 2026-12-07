@@ -128,6 +128,11 @@ input,select{font:inherit;padding:13px 16px;border-radius:16px;border:1px solid 
 .auth-number{text-align:center;font-size:22px;font-weight:800;padding:12px;color:var(--ac)}
 .auth-step{text-align:center;color:var(--ac);font-size:13px;font-weight:800;margin:8px 0}
 </style></head><body><div id="app"></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
+<script src="./firebase-config.js"></script>
+<script>window.vibeFirebaseReady=false;try{var c=window.VIBE_FIREBASE_CONFIG;if(c&&c.apiKey&&c.apiKey!=="PASTE_API_KEY"&&c.projectId&&c.projectId!=="PASTE_PROJECT_ID"){firebase.initializeApp(c);window.vibeFirebaseReady=true}}catch(e){console.error("Firebase init failed",e)}</script>
 <script>
 var G=[["heart","❤️","Сердце",250],["rose","🌹","Роза",300],["box","🎁","Подарок",400],["bear","🧸","Мишка",500],["cake","🎂","Торт",600],["ice","🍦","Мороженое",700],["star","⭐","Звезда",800],["champ","🍾","Шампанское",900],["bow","🎀","Бабочка",1500],["rock","🚀","Ракета",2000],["hat","🎩","Цилиндр",2500],["gull","🕊️","Чайка",3000],["lamp","🏮","Фонарь",3500],["cup","🏆","Кубок",4000],["moon","🌙","Полумесяц",4500],["tea","🍵","Чаёк",5000],["ring","💍","Кольцо",6000],["gem","💎","Кристалл",7500],["watch","⌚","Часы",8000],["crown","👑","Корона",10000],["candy","🍭","Леденец",200],["flower","🌸","Сакура",250],["ghost","👻","Призрак",350],["pump","🎃","Тыква",400],["cat","😼","Кот",450],["frog","🐸","Лягушка",500],["ginger","🍪","Пряник",550],["perf","🧴","Духи",650],["coco","🥥","Кокос",750],["bunny","🐰","Зайчик",850],["surf","🏄","Сёрф",1000],["witch","🧙","Шляпа ведьмы",1200],["fur","🧢","Ушанка",1800],["vinyl","📻","Проигрыватель",3200],["tomb","💀","Надгробие",9000]];
 var NAMES0={king:20000,ceo:15000,code:8000,major:12000,boss:6000,gram:9000,vip:5000,crown:25000};
